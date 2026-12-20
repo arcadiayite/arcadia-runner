@@ -2502,6 +2502,28 @@ kbd {
   .hud-task b { font-size: 1.5cqw; }
 }
 
+.menu-footer {display:contents}
+@media (orientation:portrait) {
+  #menu .menu-footer {display:flex;position:absolute;bottom:calc(2.6cqw + env(safe-area-inset-bottom,0px));left:4.5cqw;right:4.5cqw;z-index:8;flex-direction:column;gap:2cqw}
+  #menu .menu-footer .menu-launch,#menu .menu-footer .menu-dock {position:static;width:100%;align-self:stretch;transform:none}
+  #menu .menu-footer .menu-launch {display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2cqw}
+  #menu .menu-footer .menu-actions {display:contents}
+  #menu .menu-footer .menu-launch {grid-template-columns:auto auto auto}
+  #menu .menu-footer .menu-task-btn {align-self:center;margin:0}
+  #menu .menu-footer .menu-status {grid-column:1/-1;justify-self:center}
+  #menu .menu-items {font-size:max(9px,2.55cqw);gap:1cqw}
+  #menu .menu-footer button {padding:2cqw 3cqw;pointer-events:auto}
+  #stage .menu-hero-plate em {font-size:max(10px,2.65cqw)}
+  #stage .overlay.meta .meta-tab {min-height:36px;font-size:max(10px,2.5cqw)}
+  #stage .meta-card {overflow-y:auto;overscroll-behavior:contain}
+  #stage .meta-card .meta-close {min-width:38px;min-height:38px}
+  #stage .task-head b,#stage .task-head em,#stage .task-reward {font-size:max(10px,2.5cqw)}
+}
+@media (orientation:portrait),(max-height:560px) {
+  #pause .card-actions button,#over .card-actions button {min-height:42px;font-size:13px;padding:6px 10px}
+  #pause .muted {font-size:12px}
+}
+
 #stage {touch-action: none}
 .overlay.meta, .overlay.meta * {touch-action: pan-y}
 #touchControls {display:none}
@@ -2618,7 +2640,7 @@ kbd {
         <img class="menu-title-img" src="media05.png" alt="阿卡迪亚跑酷">
       </h1>
     </div>
-    <div class="menu-launch">
+    <div class="menu-footer"><div class="menu-launch">
       <div class="menu-actions">
         <button class="primary" id="startBtn">开始游戏</button>
         <button class="ghost" id="metaBtn">养成角色</button>
@@ -2639,7 +2661,7 @@ kbd {
     </div>
   </div>
 
-  <!-- 养成 / 角色 -->
+  </div><!-- 养成 / 角色 -->
   <div class="overlay meta" id="meta" hidden>
     <div class="meta-card">
       <div class="meta-head">
