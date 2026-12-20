@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <meta name="author" content="楠星">
-<title>阿卡迪亚跑酷 Arcadia · 楠星</title>
+<title>阿卡迪亚跑酷 · 楠星</title>
+<link rel="canonical" href="https://arcadiayite.github.io/arcadia-runner/">
 <link rel="icon" href="media13.png">
 <style>
 /* ===========================================================
@@ -2502,6 +2503,66 @@ kbd {
   .hud-task b { font-size: 1.5cqw; }
 }
 
+.menu-footer {display:contents}
+@media (orientation:portrait) {
+  #menu .menu-footer {display:flex;position:absolute;bottom:calc(2.6cqw + env(safe-area-inset-bottom,0px));left:4.5cqw;right:4.5cqw;z-index:8;flex-direction:column;gap:2cqw}
+  #menu .menu-footer .menu-launch,#menu .menu-footer .menu-dock {position:static;width:100%;align-self:stretch;transform:none}
+  #menu .menu-footer .menu-launch {display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2cqw}
+  #menu .menu-footer .menu-actions {display:contents}
+  #menu .menu-footer .menu-launch {grid-template-columns:auto auto auto}
+  #menu .menu-footer .menu-task-btn {align-self:center;margin:0}
+  #menu .menu-footer .menu-status {grid-column:1/-1;justify-self:center}
+  #menu .menu-items {font-size:max(9px,2.55cqw);gap:1cqw}
+  #menu .menu-footer button {padding:2cqw 3cqw;pointer-events:auto}
+  #stage .menu-hero-plate em {font-size:max(10px,2.65cqw)}
+  #stage .overlay.meta .meta-tab {min-height:36px;font-size:max(10px,2.5cqw)}
+  #stage .meta-card {overflow-y:auto;overscroll-behavior:contain}
+  #stage .meta-card .meta-close {min-width:38px;min-height:38px}
+  #stage .task-head b,#stage .task-head em,#stage .task-reward {font-size:max(10px,2.5cqw)}
+}
+@media (orientation:portrait),(max-height:560px) {
+  #pause .card-actions button,#over .card-actions button {min-height:42px;font-size:13px;padding:6px 10px}
+  #pause .muted {font-size:12px}
+}
+
+#stage {touch-action: none}
+.overlay.meta, .overlay.meta * {touch-action: pan-y}
+#touchControls {display:none}
+#touchControls .tc {font: 700 24px/1 system-ui; padding:0; border-radius:50%; border:1px solid #a4edff85; background:linear-gradient(#174369da,#06182cdd); box-shadow:inset 0 2px 3px #c0faff33,0 4px 9px #00112266; color:#e1faff; touch-action:none; pointer-events:auto; user-select:none; -webkit-touch-callout:none}
+#touchControls .tc.active {transform:scale(.9);background:#167889}
+#touchControls .jump {border-color:#ffeabcaa;color:#ffdf8d}
+@media (orientation: portrait){
+  #stage canvas#game {width:100%;height:100%;left:0;transform:none}
+  #stage {--pad:clamp(46px,14cqw,68px);--edge:calc(10px + env(safe-area-inset-bottom,0px))}
+  #hud:not([hidden]) ~ #touchControls {display:flex;bottom:var(--edge);justify-content:space-between;gap:2.2cqw}
+  #touchControls .tc {width:var(--pad);height:var(--pad)}
+  #touchControls .jump {margin-left:auto}
+  #stage .ability-btn,#stage .powerups {bottom:calc(var(--edge) + var(--pad) + 9px)}
+  #stage .ability-btn {min-height:42px;font-size:max(12px,2.8cqw)}
+  #stage .powerups {gap:4px;max-width:36cqw}
+  #stage .hud-right .icon-btn {min-width:40px;min-height:40px}
+  #stage .hud-task,#stage .hud-task b,#stage .hud-task-head,#stage .hud-task-head b {font-size:clamp(9px,2.42cqw,13px)}
+  #stage .hud-tasks {width:28cqw}
+  #stage .menu-brand-tag {font-size:max(10px,2.55cqw);letter-spacing:.05em}
+  #stage .menu-currency > span,#stage .menu-currency b {font-size:max(10px,2.65cqw)}
+  #stage .menu-currency img {width:5cqw;height:4cqw}
+  #stage .menu-actions button,#stage .menu-task-btn {min-height:44px;font-size:clamp(14px,4cqw,20px)}
+  #stage .menu-status,#stage .menu-rule,#stage .menu-controls {font-size:max(10px,2.65cqw)}
+  #stage .coin-ico {width:6cqw!important;height:4cqw!important}
+  #stage .hint {display:none}
+  #stage .save-code,#stage #codeInput {font-size:16px}
+}
+@media (orientation:landscape) and (max-height:560px) {
+  #stage {width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw)}
+  #stage .hud-right .icon-btn {min-width:38px;min-height:38px;font-size:17px}
+  #stage .ability-btn {min-height:40px;font-size:12px}
+  #stage .menu-actions button,#stage .menu-task-btn {min-height:38px;font-size:max(13px,1.9cqw)}
+  #stage .menu-brand-tag {font-size:max(10px,1.4cqw)}
+  #stage .hud-task,#stage .hud-task b {font-size:9px}
+  #stage .hud-tasks {width:100px}
+  #stage .hint {display:none}
+}
+
 </style>
 <!-- 单文件体验版 v0.8：图片/脚本/样式/音乐全部内嵌，双击即可离线运行 -->
 </head>
@@ -2546,6 +2607,12 @@ kbd {
     <div class="hint" id="hint"></div>
   </div>
 
+  <div class="touch-controls" id="touchControls" role="group" aria-label="赛道操作">
+    <button class="tc" aria-label="向左换道" data-act="left">←</button>
+    <button class="tc" aria-label="向右换道" data-act="right">→</button>
+    <button class="tc jump" aria-label="跳跃，长按滑翔" data-act="jump">↑</button>
+    <button class="tc slide" aria-label="滑铲" data-act="slide">↓</button>
+  </div>
   <!-- 地图到站播报 -->
   <div class="map-announce" id="mapAnnounce" hidden>
     <span class="ma-kicker">NEXT STOP</span>
@@ -2574,7 +2641,7 @@ kbd {
         <img class="menu-title-img" src="media05.png" alt="阿卡迪亚跑酷">
       </h1>
     </div>
-    <div class="menu-launch">
+    <div class="menu-footer"><div class="menu-launch">
       <div class="menu-actions">
         <button class="primary" id="startBtn">开始游戏</button>
         <button class="ghost" id="metaBtn">养成角色</button>
@@ -2595,7 +2662,7 @@ kbd {
     </div>
   </div>
 
-  <!-- 养成 / 角色 -->
+  </div><!-- 养成 / 角色 -->
   <div class="overlay meta" id="meta" hidden>
     <div class="meta-card">
       <div class="meta-head">
@@ -2766,13 +2833,13 @@ kbd {
    ========================================================================= */
 (() => {
   // ---------------------------------------------------------------- 常量
-  const PORTRAIT = (window.matchMedia && window.matchMedia('(orientation: portrait)').matches) || window.innerHeight > window.innerWidth;
+  let PORTRAIT = (window.matchMedia && window.matchMedia('(orientation: portrait)').matches) || window.innerHeight > window.innerWidth;
   const PLAYER_VIS = 1;
-  const W = PORTRAIT ? 720 : 1280;
-  const H = PORTRAIT ? 1280 : 720;
-  const HORIZON = PORTRAIT ? 560 : 275;
+  let W = PORTRAIT ? 720 : 1280;
+  let H = PORTRAIT ? 1280 : 720;
+  let HORIZON = PORTRAIT ? 560 : 275;
   const LANES = [-2.6, 0, 2.6];
-  const BASE_CAM_Y = PORTRAIT ? 3.8 : 3.0;
+  let BASE_CAM_Y = PORTRAIT ? 3.8 : 3.0;
   const CAM = { x: 0, y: BASE_CAM_Y, z: -8.6, focal: PORTRAIT ? 980 : 1040 };
   const BASE_SPEED = 12.6;
   const MAP_DURATION = 60;
@@ -2834,12 +2901,35 @@ kbd {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = qualityScale < 0.85 ? 'low' : 'medium';
   }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-  if (window.matchMedia) {
-    const orientMq = window.matchMedia('(orientation: portrait)');
-    if (orientMq.addEventListener) orientMq.addEventListener('change', () => location.reload());
+  function setViewSize() {
+    const rect = stage.getBoundingClientRect();
+    PORTRAIT = rect.width > 0 ? rect.height > rect.width : innerHeight > innerWidth;
+    W = PORTRAIT ? 720 : 1280;
+    H = PORTRAIT ? Math.round(720*rect.height/Math.max(1,rect.width)) : 720;
+    BASE_CAM_Y = PORTRAIT ? 3.8 : 3;
+    CAM.y = BASE_CAM_Y;
+    CAM.focal = PORTRAIT ? Math.min(930,H*.76) : 1040;
+    HORIZON = PORTRAIT ? Math.round(H*.737 - CAM.focal*BASE_CAM_Y/8.6) : 275;
+    resizeCanvas();
   }
+  setViewSize();
+  let resizeJob=0;
+  function queueResize(){
+    if(resizeJob)return;
+    resizeJob=requestAnimationFrame(()=>{
+      resizeJob=0;
+      const lastPortrait=PORTRAIT, lastH=H;
+      setViewSize();
+      if(lastH!==H || lastPortrait!==PORTRAIT) {
+        wallColors.length=neonCyan.length=neonPink.length=stars.length=0;
+        buildStatics();
+        if(lastPortrait!==PORTRAIT && G.state==='playing') togglePause();
+        updateHUD(true);
+      }
+    });
+  }
+  window.addEventListener('resize',queueResize);
+  if(window.ResizeObserver)new ResizeObserver(queueResize).observe(stage);
 
   // ---------------------------------------------------------------- 工具
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -6257,87 +6347,80 @@ kbd {
     ctx.globalAlpha = 1;
   }
 
-  function drawCoin(e) {
-    const p = proj(e.x, e.y, e.z);
-    if (p.s < 2.5) return;
-    const r = 0.34 * p.s;
-    if (r < 1.8) return;
-    const spin = Math.cos(G.time * 5.6 + e.phase);
-    const rx = r * (0.3 + 0.7 * Math.abs(spin));
-
-    // 地面/车顶投影
-    const surface = e.y > 1.4 ? TRAIN_H : 0;
-    const gp = proj(e.x, surface + 0.02, e.z);
-    ctx.save();
-    ctx.globalAlpha *= 0.3;
-    ctx.drawImage(shadowSprite, gp.x - r * 0.9, gp.y - r * 0.26, r * 1.8, r * 0.5);
-    ctx.restore();
-
-    // 光晕
-    ctx.save();
-    ctx.globalAlpha *= 0.6;
-    const gs = r * 3.4;
-    ctx.drawImage(IMG.bean.complete && IMG.bean.naturalWidth > 0 ? glowSprites.cyan : glowSprites.gold, p.x - gs / 2, p.y - gs / 2, gs, gs);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.scale(Math.max(0.22, rx / r), 1);
-
-    if (IMG.bean.complete && IMG.bean.naturalWidth > 0) {
-      const asp = IMG.bean.naturalWidth / IMG.bean.naturalHeight;
-      let bh = r * 1.9;
-      let bw = bh * asp;
-      if (bw > r * 2.7) { bw = r * 2.7; bh = bw / asp; }
-      ctx.drawImage(IMG.bean, -bw / 2, -bh / 2, bw, bh);
-    } else {
-      // 程序化赛尔豆：金豆 + 青色能量边
-      const grd = ctx.createLinearGradient(0, -r, 0, r);
-      grd.addColorStop(0, '#fff6c9');
-      grd.addColorStop(0.38, '#ffd75e');
-      grd.addColorStop(0.8, '#f0a51b');
-      grd.addColorStop(1, '#b86a00');
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.5, -r * 0.08);
-      ctx.bezierCurveTo(-r * 0.55, -r * 0.7, r * 0.22, -r * 0.9, r * 0.56, -r * 0.46);
-      ctx.bezierCurveTo(r * 0.88, -r * 0.04, r * 0.68, r * 0.62, r * 0.12, r * 0.8);
-      ctx.bezierCurveTo(-r * 0.46, r * 0.98, -r * 0.86, r * 0.52, -r * 0.5, -r * 0.08);
-      ctx.closePath();
-      ctx.fillStyle = grd;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,244,190,0.9)';
-      ctx.lineWidth = Math.max(1, r * 0.09);
-      ctx.stroke();
-      // 青色能量描边
-      ctx.strokeStyle = 'rgba(95,240,255,0.55)';
-      ctx.lineWidth = Math.max(1, r * 0.05);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 0.68, r * 0.78, -0.15, 0, Math.PI * 2);
-      ctx.stroke();
-      // 高光
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.22, -r * 0.38, r * 0.16, r * 0.24, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      // 小星徽
-      if (r > 8) {
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.beginPath();
-        const sx = r * 0.28, sy = r * 0.05, sr = r * 0.16;
-        ctx.moveTo(sx, sy - sr);
-        ctx.lineTo(sx + sr * 0.3, sy - sr * 0.3);
-        ctx.lineTo(sx + sr, sy);
-        ctx.lineTo(sx + sr * 0.3, sy + sr * 0.3);
-        ctx.lineTo(sx, sy + sr);
-        ctx.lineTo(sx - sr * 0.3, sy + sr * 0.3);
-        ctx.lineTo(sx - sr, sy);
-        ctx.lineTo(sx - sr * 0.3, sy - sr * 0.3);
-        ctx.closePath();
-        ctx.fill();
+  // Orthographic two-shell model. The raised rings and the blue shells
+  // have separate intersections, normals and materials. Cache views for mobile.
+  const beanFrames = [];
+  function beanFrame(index) {
+    if (beanFrames[index]) return beanFrames[index];
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 112;
+    const g = c.getContext('2d'), im = g.createImageData(180,112), px = im.data;
+    const yaw = (index - 20) * .046, co = Math.cos(yaw), si = Math.sin(yaw);
+    const depth = new Float32Array(180*112).fill(-10);
+    for (const side of [1,-1]) {
+      const cx = side*(.746*co-.125*si), cz = side*(-.746*si-.125*co);
+      for(let v=1; v<111; v++) for(let u=1;u<179;u++) {
+        const i=v*180+u, x=(u-89.5)/44-cx, y=(55.5-v)/44;
+        const d=x*x+y*y;
+        if(d>1.215) continue;
+        let z=Math.sqrt(Math.max(0,1.21-d));
+        let a=x*co-z*si,b=x*si+z*co;
+        // Opposed silver equatorial bands, tilted toward the viewer.
+        let lat=.435*side*a+.858*y+.274*b;
+        const ring=Math.abs(lat)<.243;
+        if(!ring) {if(d>1)continue; z=Math.sqrt(1-d);}
+        if(cz+z<=depth[i])continue;
+        depth[i]=cz+z;
+        const r=ring?1.1:1;
+        const nx=x/r,ny=y/r,nz=z/r;
+        const lum=Math.max(0,-.47*nx+.71*ny+.526*nz);
+        const spec=Math.pow(Math.max(0,-.415*nx+.412*ny+.81*nz),46);
+        const edge=Math.pow(1-nz,2);
+        const occl=Math.max(0,1-Math.hypot(x+2*cx,y,z+2*cz)/1.65);
+        let R,Gc,B;
+        if(ring) {
+          const metal=153+60*lum+42*Math.cos(lat*10-1.2)+54*Math.exp(-((lat-.135)**2)*800)-62*occl;
+          R=metal-6;Gc=metal;B=metal+10;
+          const angle=Math.atan2(.892*a-.452*side*y,b);
+          const bolt=Math.hypot(Math.sin(angle*5)/5,lat);
+          if(bolt<.079){R=20+lum*11;Gc=43+lum*32;B=76+lum*51;}
+        } else {
+          const f=1-.38*occl;
+          R=20+80*lum+60*edge+43*lum**5;
+          Gc=(85+100*lum+32*lum**4+60*edge)*f;
+          B=(185+67*lum+58*edge)*f;
+          if(.435*side*(x*co-z*si)+.858*y+.274*(x*si+z*co)<-.24 && lat>-.39) {
+            R*=.74;Gc*=.73;B*=.84;
+          }
+        }
+        const outline=nz<.24 || (ring && Math.abs(lat)>.206);
+        const shine=spec*175+Math.max(0,spec-.48)*175;
+        px[i*4]=outline?21:R+shine;px[i*4+1]=outline?51:Gc+shine;
+        px[i*4+2]=outline?93:B+shine;px[i*4+3]=255;
       }
     }
+    g.putImageData(im,0,0);
+    return beanFrames[index]=c;
+  }
+  function drawCoin(e) {
+    const p=proj(e.x,e.y,e.z), r=.34*p.s;
+    if(r<1.8)return;
+    const phase=G.time*2.9+e.phase*.54;
+    const frame=Math.round(20+20*Math.sin(phase));
+    const gp=proj(e.x,e.tier==='train'?TRAIN_H+.02:.02,e.z);
+    ctx.save();
+    const alpha=ctx.globalAlpha;
+    ctx.globalAlpha=alpha*.36;
+    ctx.drawImage(shadowSprite,gp.x-r,gp.y-r*.24,2*r,.48*r);
+    ctx.globalAlpha=alpha*.5;
+    ctx.drawImage(glowSprites.cyan,p.x-r*1.85,p.y-r*1.56,r*3.7,r*3.12);
+    ctx.globalAlpha=alpha;
+    ctx.translate(p.x,p.y);
+    ctx.rotate(.08*Math.sin(phase*1.7));
+    ctx.drawImage(beanFrame(r<5?20:frame),-1.61*r,-r,3.22*r,2*r);
     ctx.restore();
   }
+
 
   function drawHealth(e) {
     const bobY = e.y + Math.sin(G.time * 2.4 + e.phase) * 0.08;
@@ -6722,25 +6805,25 @@ kbd {
       ctx.lineTo(sideTop.x, sideTop.y);
       ctx.closePath();
       ctx.clip();
-      const ux = sideFarBottom.x - sideBottom.x;
-      const uy = sideFarBottom.y - sideBottom.y;
-      const vx = sideBottom.x - sideTop.x;
-      const vy = sideBottom.y - sideTop.y;
-      ctx.transform(ux / tw, uy / tw, vx / th, vy / th, sideTop.x, sideTop.y);
-      ctx.drawImage(IMG.trainSide, 0, 0);
-      ctx.restore();
-
-      // 侧面压一点环境阴影
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(sideBottom.x, sideBottom.y);
-      ctx.lineTo(sideFarBottom.x, sideFarBottom.y);
-      ctx.lineTo(sideFarTop.x, sideFarTop.y);
-      ctx.lineTo(sideTop.x, sideTop.y);
-      ctx.closePath();
-      ctx.clip();
-      ctx.fillStyle = 'rgba(10,35,55,0.07)';
-      ctx.fillRect(0, 0, W, H);
+      // Map strips of the original livery to the receding carriage walls.
+      const slices = clamp(Math.ceil(sideW/(G.lowFx?18:9)),1,44);
+      for (let j=0;j<slices;j++) {
+        const f=j/slices, g=(j+1)/slices;
+        const dz0=zN-CAM.z, dz1=zF-CAM.z;
+        const a=f*dz0/(dz1-f*(dz1-dz0)), b=g*dz0/(dz1-g*(dz1-dz0));
+        const L=spt(a,e.h), R=spt(b,e.h), D=spt((a+b)*.5,0), T=spt((a+b)*.5,e.h);
+        const u0=(zN-e.z+(zF-zN)*a)/e.d, u1=(zN-e.z+(zF-zN)*b)/e.d;
+        if (u1<=u0 || Math.abs(R.x-L.x)<.015) continue;
+        ctx.save();
+        ctx.transform(R.x-L.x,R.y-L.y,0,D.y-T.y,L.x,L.y);
+        ctx.drawImage(IMG.trainSide,tw*u0,0,tw*(u1-u0),th,0,0,1+.45/Math.abs(R.x-L.x),1);
+        ctx.restore();
+      }
+      const shade=ctx.createLinearGradient(sideTop.x,0,sideFarTop.x,0);
+      shade.addColorStop(0,'rgba(3,28,60,.32)');
+      shade.addColorStop(.44,'rgba(108,222,254,.07)');
+      shade.addColorStop(1,'rgba(22,39,74,.4)');
+      ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
       ctx.restore();
     }
 
@@ -6926,6 +7009,25 @@ kbd {
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(IMG.trainFront, bl.x, ntl.y, br.x - bl.x, bl.y - ntl.y);
+        if(fh>28){
+          const fw=br.x-bl.x;
+          ctx.translate(bl.x,ntl.y);ctx.scale(fw,fh);
+          ctx.save();
+          ctx.beginPath();ctx.moveTo(.11,.145);ctx.lineTo(.89,.145);
+          ctx.quadraticCurveTo(.97,.25,.94,.53);ctx.lineTo(.06,.53);
+          ctx.quadraticCurveTo(.03,.25,.11,.145);ctx.clip();
+          const q=((e.z*.042)%2+2)%2-0.5;
+          const reflection=ctx.createLinearGradient(q-.35,0,q+.05,.23);
+          reflection.addColorStop(0,'#b7faff00');reflection.addColorStop(.5,'#b7faff42');reflection.addColorStop(.59,'#ffffff16');reflection.addColorStop(1,'#d1f5ff00');
+          ctx.fillStyle=reflection;ctx.fillRect(0,0,1,.56);ctx.restore();
+          for(const x of [.18,.82]){
+            ctx.drawImage(glowSprites.cyan,x-.18,.666,.36,.205);
+            ctx.beginPath();ctx.ellipse(x,.768,.08,.023,0,0,Math.PI*2);
+            ctx.fillStyle='#154255';ctx.fill();
+            ctx.beginPath();ctx.ellipse(x,.764,.066,.012,0,0,Math.PI*2);
+            ctx.fillStyle='#dcffff';ctx.fill();
+          }
+        }
         ctx.restore();
       } else if (fh > 10) {
       // 黑色大挡风
@@ -7871,6 +7973,14 @@ kbd {
     requestAnimationFrame(loop);
   }
 
+  // Prewarm one model view at a time while the menu is idle.
+  let preheat = 0;
+  function warm(){
+    if(preheat>=41)return;
+    beanFrame((20+preheat*13)%41);preheat++;
+    requestAnimationFrame(warm);
+  }
+  requestAnimationFrame(warm);
   // 初始化
   bindMeta();
   applyMenuHero();
