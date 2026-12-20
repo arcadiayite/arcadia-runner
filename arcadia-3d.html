@@ -4386,7 +4386,51 @@ kbd {
     if (saveImportBtn) saveImportBtn.addEventListener('click', importSave);
   }
 
+  // Replay the player's path at the pursuer's position, in world units.
+  const trail = [];
+  const follower = { x:0, y:0, vy:0, floor:0, grounded:true, z:-2.9 };
+  function resetTrail() {
+    trail.length=0;
+    trail.push({d:0,x:0,y:0,vy:0,ground:true});
+    Object.assign(follower,{x:0,y:0,vy:0,floor:0,grounded:true,z:-2.9});
+  }
+  function updateFollower(dt,spd) {
+    const p=G.player, f=follower;
+    // A counter-running train passes both runners faster than the rails.
+    let extra=0;
+    for(const e of G.entities) {
+      if(e.kind!=='train'||e.dead||!e.moving||e.z>5||e.z+e.d< -3.5)continue;
+      if(Math.abs(e.x-p.x)<e.w*.5 || Math.abs(e.x-f.x)<e.w*.5)
+        extra=Math.max(extra,e.vz||0);
+    }
+    const d=trail[trail.length-1].d+(spd+extra)*dt;
+    const step={d,x:p.x,y:p.y,vy:p.vy,ground:p.onGround};
+    if(d>trail[trail.length-1].d)trail.push(step);
+    else trail[trail.length-1]=step;
+    const target=d+f.z;
+    while(trail.length>2 && trail[1].d<=target)trail.shift();
+    const a=trail[0], b=trail[1]||a;
+    const k=clamp((target-a.d)/Math.max(.00001,b.d-a.d),0,1);
+    f.x=lerp(a.x,b.x,k);
+    f.y=lerp(a.y,b.y,k);
+    f.vy=lerp(a.vy,b.vy,k);
+    f.grounded=(k<.5?a:b).ground;
+    f.floor=0;
+    for(const e of G.entities) {
+      if(e.kind!=='train'||e.dead||Math.abs(e.x-f.x)>=e.w*.5||e.z+e.d<f.z)continue;
+      const front=e.z-f.z;
+      const h=e.top||TRAIN_H;
+      if(front<=0)f.floor=Math.max(f.floor,h);
+      else if(e.ramp && front<RAMP_LEN)
+        f.floor=Math.max(f.floor,h*clamp((RAMP_LEN-front)/(RAMP_LEN-.4),0,1));
+    }
+    if(f.y<f.floor){f.y=f.floor;f.grounded=true;}
+    if(f.grounded)f.floor=f.y;
+  }
+
+
   function resetWorld() {
+    resetTrail();
     applyRunConfig();
     G.distance = 0;
     G.score = 0;
@@ -5633,6 +5677,7 @@ kbd {
     }
     updatePlayer(dt, spd);
     updateEntities(dt, spd);
+    if(G.state==='playing')updateFollower(dt,spd);
 
     while (G.spawnCursor < G.distance + 200) spawnChunk();
 
@@ -6280,7 +6325,7 @@ kbd {
     for (const e of list) {
       if (e.dead || e.z > Z_FAR) continue;
       if (e.kind === 'train') {
-        if (e.z + e.d < -1.2) continue;
+        if (e.z + e.d < follower.z - .7) continue;
       } else if (e.z < -1.5) continue;
       if ((e.kind === 'coin' || e.kind === 'power' || e.kind === 'health' || e.kind === 'diamond') && e.z < -0.15) continue;
       drawEntity(e);
@@ -7466,7 +7511,7 @@ kbd {
   }
 
   function drawRunningChaser(t) {
-    if (G.state !== 'playing') return;
+    if (G.state !== 'playing' && G.state !== 'paused') return;
     const danger = G.chaser === 'quels' ? Math.max(0.5, 1 - G.hearts / G.maxHearts) : 1 - G.hearts / Math.max(1, G.maxHearts);
     if (danger < 0.18) return;
     const cd = CHASER_DEFS[G.chaser] || CHASER_DEFS.koni;
@@ -7475,28 +7520,29 @@ kbd {
     const hasRun = run.complete && run.naturalWidth > 0;
     if (!hasRun && !(img.complete && img.naturalWidth > 0)) return;
 
-    const x = 0.88 - danger * 0.08;
-    const z = -2.8 - danger * 0.25;
-    const feet = proj(x, 0, z);
+    const f=follower, z=f.z;
+    // Keep the pursuer on the same carriage, slightly to one side of the runner.
+    const x=f.x+.96*(1-2*clamp(f.x/LANES[2],0,1));
+    const feet = proj(x, f.y, z);
     if (feet.s < 2) return;
     const ih = (1.0 + danger * 0.26) * feet.s;
     const aspect = hasRun ? (run.naturalWidth / 8) / run.naturalHeight : img.naturalWidth / img.naturalHeight;
     const iw = ih * aspect;
-    const sh = proj(x, 0.02, z);
+    const sh = proj(x, f.floor+.02, z);
 
     ctx.save();
-    ctx.globalAlpha = 0.35;
+    ctx.globalAlpha = .35/(1+Math.max(0,f.y-f.floor));
     ctx.drawImage(shadowSprite, sh.x - iw * 0.45, sh.y - iw * 0.06, iw * 0.9, iw * 0.16);
     ctx.restore();
 
     ctx.save();
     ctx.translate(feet.x + Math.sin(t * 8) * 2, feet.y);
-    ctx.rotate(-0.04 + Math.sin(t * 8) * 0.02);
+    ctx.rotate(f.grounded ? -.04+Math.sin(t*8)*.02 : clamp(-f.vy*.012,-.15,.15));
     ctx.scale(-1, 1);
     ctx.globalAlpha = 0.95;
     if (hasRun) {
       const fw = run.naturalWidth / 8;
-      const frame = Math.floor((t * 11 + danger * 3) % 8);
+      const frame = f.grounded ? Math.floor((t * 11 + danger * 3) % 8) : (f.vy>0 ? 2 : 6);
       ctx.drawImage(run, frame * fw, 0, fw, run.naturalHeight, -iw / 2, -ih, iw, ih);
     } else {
       ctx.drawImage(img, -iw / 2, -ih, iw, ih);
@@ -7504,7 +7550,7 @@ kbd {
     ctx.restore();
 
     // 脚下扬尘
-    if (!G.lowFx && Math.random() < 0.3) {
+    if (G.state==='playing' && f.grounded && !G.lowFx && Math.random() < 0.3) {
       G.particles.push({
         type: 'dust', x: sh.x + rand(-20, 20), y: sh.y - 6,
         vx: rand(-50, 50), vy: rand(-70, -10), g: 180,
